@@ -24,6 +24,10 @@ impl InlineInt {
 
     #[must_use]
     pub const fn new_unchecked(object: InlineObject) -> Self {
+        debug_assert!(
+            object.raw_word().get() & InlineObject::KIND_MASK == InlineObject::KIND_INT,
+            "Expected an inline int.",
+        );
         Self(object)
     }
 
@@ -298,6 +302,13 @@ mod tests {
         assert_eq!(inline_int(2).bit_length(), inline_int(2));
         assert_eq!(inline_int(3).bit_length(), inline_int(2));
         assert_eq!(inline_int(4).bit_length(), inline_int(3));
+    }
+
+    #[test]
+    #[cfg(debug_assertions)]
+    #[should_panic(expected = "Integer is too large.")]
+    fn from_unchecked_rejects_too_large_values() {
+        let _ = InlineInt::from_unchecked(i64::MAX);
     }
 
     fn inline_int(value: i64) -> InlineInt {

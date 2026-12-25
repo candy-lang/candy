@@ -17,6 +17,10 @@ pub struct HeapHirId(HeapObject);
 
 impl HeapHirId {
     pub const fn new_unchecked(object: HeapObject) -> Self {
+        debug_assert!(
+            object.header_word() & HeapObject::KIND_MASK == HeapObject::KIND_HIR_ID,
+            "Expected a heap HIR ID.",
+        );
         Self(object)
     }
     pub fn create(heap: &mut Heap, is_reference_counted: bool, value: Id) -> Self {

@@ -20,6 +20,10 @@ pub struct HeapInt(HeapObject);
 impl HeapInt {
     #[must_use]
     pub const fn new_unchecked(object: HeapObject) -> Self {
+        debug_assert!(
+            object.header_word() & HeapObject::KIND_MASK == HeapObject::KIND_INT,
+            "Expected a heap int.",
+        );
         Self(object)
     }
     #[must_use]

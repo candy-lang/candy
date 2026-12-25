@@ -20,6 +20,10 @@ pub struct HeapTag(HeapObject);
 impl HeapTag {
     #[must_use]
     pub const fn new_unchecked(object: HeapObject) -> Self {
+        debug_assert!(
+            object.header_word() & HeapObject::KIND_MASK == HeapObject::KIND_TAG,
+            "Expected a heap tag.",
+        );
         Self(object)
     }
     #[must_use]

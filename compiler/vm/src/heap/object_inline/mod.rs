@@ -244,3 +244,60 @@ pub impl ToDebugText for InlineObject {
         .unwrap()
     }
 }
+
+#[cfg(all(test, debug_assertions))]
+mod tests {
+    use super::*;
+    use crate::heap::object_inline::{
+        builtin::InlineBuiltin, handle::InlineHandle, int::InlineInt, pointer::InlinePointer,
+        tag::InlineTag,
+    };
+    use std::num::NonZeroU64;
+
+    fn inline_object(raw_word: u64) -> InlineObject {
+        InlineObject::new(NonZeroU64::new(raw_word).unwrap())
+    }
+
+    #[test]
+    #[should_panic(expected = "Expected an inline pointer.")]
+    fn inline_pointer_new_unchecked_rejects_other_kinds() {
+        let _ = InlinePointer::new_unchecked(inline_object(InlineObject::KIND_INT));
+    }
+
+    #[test]
+    #[should_panic(expected = "Expected an inline int.")]
+    fn inline_int_new_unchecked_rejects_other_kinds() {
+        let _ = InlineInt::new_unchecked(inline_object(0x1000));
+    }
+
+    #[test]
+    #[should_panic(expected = "Expected an inline builtin.")]
+    fn inline_builtin_new_unchecked_rejects_other_kinds() {
+        let _ = InlineBuiltin::new_unchecked(inline_object(InlineObject::KIND_INT));
+    }
+
+    #[test]
+    #[should_panic(expected = "Builtin function index is out of bounds.")]
+    fn inline_builtin_new_unchecked_rejects_out_of_bounds_index() {
+        let raw_word = InlineObject::KIND_BUILTIN | (1000 << 3);
+        let _ = InlineBuiltin::new_unchecked(inline_object(raw_word));
+    }
+
+    #[test]
+    #[should_panic(expected = "Expected an inline tag.")]
+    fn inline_tag_new_unchecked_rejects_other_kinds() {
+        let _ = InlineTag::new_unchecked(inline_object(InlineObject::KIND_INT));
+    }
+
+    #[test]
+    #[should_panic(expected = "Symbol pointer is null.")]
+    fn inline_tag_new_unchecked_rejects_null_symbol_pointer() {
+        let _ = InlineTag::new_unchecked(inline_object(InlineObject::KIND_TAG));
+    }
+
+    #[test]
+    #[should_panic(expected = "Expected an inline handle.")]
+    fn inline_handle_new_unchecked_rejects_other_kinds() {
+        let _ = InlineHandle::new_unchecked(inline_object(InlineObject::KIND_INT));
+    }
+}

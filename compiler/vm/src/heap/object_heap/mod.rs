@@ -88,8 +88,8 @@ impl HeapObject {
             .map_addr(|it| it.checked_add(offset * Self::WORD_SIZE).unwrap())
     }
     #[must_use]
-    pub fn header_word(self) -> u64 {
-        self.unsafe_get_word(0)
+    pub const fn header_word(self) -> u64 {
+        unsafe { *self.0.as_ptr() }
     }
 
     // Reference Counting
@@ -346,5 +346,68 @@ impl Deref for HeapData {
 impl From<HeapData> for HeapObject {
     fn from(value: HeapData) -> Self {
         *value
+    }
+}
+
+#[cfg(all(test, debug_assertions))]
+mod tests {
+    use super::*;
+    use crate::heap::object_heap::{
+        function::HeapFunction, hir_id::HeapHirId, int::HeapInt, list::HeapList,
+        struct_::HeapStruct, tag::HeapTag, text::HeapText,
+    };
+
+    fn text_object(heap: &mut Heap) -> HeapObject {
+        *HeapText::create(heap, false, "x")
+    }
+
+    #[test]
+    #[should_panic(expected = "Expected a heap int.")]
+    fn heap_int_new_unchecked_rejects_other_kinds() {
+        let mut heap = Heap::default();
+        let _ = HeapInt::new_unchecked(text_object(&mut heap));
+    }
+
+    #[test]
+    #[should_panic(expected = "Expected a heap list.")]
+    fn heap_list_new_unchecked_rejects_other_kinds() {
+        let mut heap = Heap::default();
+        let _ = HeapList::new_unchecked(text_object(&mut heap));
+    }
+
+    #[test]
+    #[should_panic(expected = "Expected a heap struct.")]
+    fn heap_struct_new_unchecked_rejects_other_kinds() {
+        let mut heap = Heap::default();
+        let _ = HeapStruct::new_unchecked(text_object(&mut heap));
+    }
+
+    #[test]
+    #[should_panic(expected = "Expected a heap tag.")]
+    fn heap_tag_new_unchecked_rejects_other_kinds() {
+        let mut heap = Heap::default();
+        let _ = HeapTag::new_unchecked(text_object(&mut heap));
+    }
+
+    #[test]
+    #[should_panic(expected = "Expected a heap text.")]
+    fn heap_text_new_unchecked_rejects_other_kinds() {
+        let mut heap = Heap::default();
+        let list = HeapList::create(&mut heap, false, &[]);
+        let _ = HeapText::new_unchecked(*list);
+    }
+
+    #[test]
+    #[should_panic(expected = "Expected a heap function.")]
+    fn heap_function_new_unchecked_rejects_other_kinds() {
+        let mut heap = Heap::default();
+        let _ = HeapFunction::new_unchecked(text_object(&mut heap));
+    }
+
+    #[test]
+    #[should_panic(expected = "Expected a heap HIR ID.")]
+    fn heap_hir_id_new_unchecked_rejects_other_kinds() {
+        let mut heap = Heap::default();
+        let _ = HeapHirId::new_unchecked(text_object(&mut heap));
     }
 }

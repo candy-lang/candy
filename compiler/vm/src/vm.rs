@@ -214,6 +214,7 @@ where
             .borrow()
             .instructions
             .get(*current_instruction);
+        debug_assert!(instruction.is_some(), "Invalid instruction pointer.");
         let instruction = unsafe { instruction.unwrap_unchecked() };
         self.inner.state.next_instruction = Some(current_instruction.next());
 
