@@ -12,6 +12,7 @@ pub enum CstError {
     OpeningParenthesisMissesExpression,
     OrPatternMissesRight,
     ParenthesisNotClosed,
+    StructAccessMissesKey,
     StructFieldMissesColon,
     StructFieldMissesKey,
     StructFieldMissesValue,
