@@ -391,7 +391,13 @@ impl Tag {
     }
     #[must_use]
     pub fn value_into_bool_unchecked(value: InlineObject, heap: &Heap) -> bool {
-        InlineTag::new_unchecked(value).get() == heap.default_symbols().true_
+        let symbol = InlineTag::new_unchecked(value).get();
+        let default_symbols = heap.default_symbols();
+        debug_assert!(
+            symbol == default_symbols.true_ || symbol == default_symbols.false_,
+            "Expected `True` or `False`.",
+        );
+        symbol == default_symbols.true_
     }
 
     #[must_use]
@@ -655,3 +661,46 @@ macro_rules! impl_try_from_heap_object {
     };
 }
 use {impl_try_from_heap_object, impl_try_froms, impls_via_0};
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tag_value_into_bool_unchecked_accepts_booleans() {
+        let heap = Heap::default();
+        assert!(Tag::value_into_bool_unchecked(
+            Tag::create_bool(&heap, true).into(),
+            &heap,
+        ));
+        assert!(!Tag::value_into_bool_unchecked(
+            Tag::create_bool(&heap, false).into(),
+            &heap,
+        ));
+    }
+
+    #[test]
+    #[cfg(debug_assertions)]
+    #[should_panic(expected = "Expected `True` or `False`.")]
+    fn tag_value_into_bool_unchecked_rejects_other_tags() {
+        let heap = Heap::default();
+        let tag = Tag::create(heap.default_symbols().nothing);
+        let _ = Tag::value_into_bool_unchecked(tag.into(), &heap);
+    }
+
+    #[test]
+    fn hir_id_new_unchecked_accepts_hir_ids() {
+        let mut heap = Heap::default();
+        let hir_id = HirId::create(&mut heap, false, Id::user());
+        assert_eq!(HirId::new_unchecked(hir_id.into()), hir_id);
+    }
+
+    #[test]
+    #[cfg(debug_assertions)]
+    #[should_panic(expected = "Expected a heap HIR ID.")]
+    fn hir_id_new_unchecked_rejects_non_hir_ids() {
+        let mut heap = Heap::default();
+        let text = Text::create(&mut heap, false, "x");
+        let _ = HirId::new_unchecked(text.into());
+    }
+}

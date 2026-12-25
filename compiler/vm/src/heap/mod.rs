@@ -63,6 +63,7 @@ impl Heap {
 
         // TODO: Handle allocation failure by stopping the VM.
         let pointer = alloc::Global.allocate(layout);
+        debug_assert!(pointer.is_ok(), "Not enough memory.");
         let pointer = unsafe { pointer.unwrap_unchecked() };
         let pointer = pointer.cast();
         unsafe { *pointer.as_ptr() = header_word };
@@ -121,6 +122,10 @@ impl Heap {
 
     #[must_use]
     pub fn default_symbols(&self) -> &DefaultSymbols {
+        debug_assert!(
+            self.default_symbols.is_some(),
+            "Default symbols are not initialized.",
+        );
         unsafe { self.default_symbols.as_ref().unwrap_unchecked() }
     }
 
@@ -389,5 +394,22 @@ impl DefaultSymbols {
             self.text,
             self.true_,
         ]
+    }
+}
+
+#[cfg(all(test, debug_assertions))]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[should_panic(expected = "Default symbols are not initialized.")]
+    fn default_symbols_requires_initialization() {
+        let heap = Heap {
+            objects: FxHashSet::default(),
+            default_symbols: None,
+            handle_id_generator: IdGenerator::default(),
+            handle_refcounts: FxHashMap::default(),
+        };
+        let _ = heap.default_symbols();
     }
 }

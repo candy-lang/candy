@@ -22,6 +22,15 @@ impl InlineTag {
 
     #[must_use]
     pub const fn new_unchecked(object: InlineObject) -> Self {
+        let raw_word = object.raw_word().get();
+        debug_assert!(
+            raw_word & InlineObject::KIND_MASK == InlineObject::KIND_TAG,
+            "Expected an inline tag.",
+        );
+        debug_assert!(
+            raw_word & Self::SYMBOL_POINTER_MASK != 0,
+            "Symbol pointer is null.",
+        );
         Self(object)
     }
     #[must_use]

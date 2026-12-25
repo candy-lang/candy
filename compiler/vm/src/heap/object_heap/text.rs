@@ -22,6 +22,10 @@ impl HeapText {
 
     #[must_use]
     pub const fn new_unchecked(object: HeapObject) -> Self {
+        debug_assert!(
+            object.header_word() & HeapObject::KIND_MASK == HeapObject::KIND_TEXT,
+            "Expected a heap text.",
+        );
         Self(object)
     }
     #[must_use]

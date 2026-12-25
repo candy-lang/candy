@@ -16,6 +16,10 @@ pub struct InlinePointer(InlineObject);
 impl InlinePointer {
     #[must_use]
     pub const fn new_unchecked(object: InlineObject) -> Self {
+        debug_assert!(
+            object.raw_word().get() & InlineObject::KIND_MASK == InlineObject::KIND_POINTER,
+            "Expected an inline pointer.",
+        );
         Self(object)
     }
 

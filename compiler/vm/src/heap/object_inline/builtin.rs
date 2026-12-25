@@ -22,6 +22,15 @@ impl InlineBuiltin {
 
     #[must_use]
     pub const fn new_unchecked(object: InlineObject) -> Self {
+        debug_assert!(
+            object.raw_word().get() & InlineObject::KIND_MASK == InlineObject::KIND_BUILTIN,
+            "Expected an inline builtin.",
+        );
+        debug_assert!(
+            ((object.raw_word().get() >> Self::INDEX_SHIFT) as usize)
+                < BuiltinFunction::VARIANTS.len(),
+            "Builtin function index is out of bounds.",
+        );
         Self(object)
     }
 

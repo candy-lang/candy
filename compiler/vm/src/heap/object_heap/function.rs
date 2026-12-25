@@ -24,6 +24,10 @@ impl HeapFunction {
 
     #[must_use]
     pub const fn new_unchecked(object: HeapObject) -> Self {
+        debug_assert!(
+            object.header_word() & HeapObject::KIND_MASK == HeapObject::KIND_FUNCTION,
+            "Expected a heap function.",
+        );
         Self(object)
     }
     #[must_use]

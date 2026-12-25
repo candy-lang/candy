@@ -23,6 +23,10 @@ impl InlineHandle {
 
     #[must_use]
     pub const fn new_unchecked(object: InlineObject) -> Self {
+        debug_assert!(
+            object.raw_word().get() & InlineObject::KIND_MASK == InlineObject::KIND_HANDLE,
+            "Expected an inline handle.",
+        );
         Self(object)
     }
 

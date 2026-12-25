@@ -22,6 +22,10 @@ impl HeapList {
 
     #[must_use]
     pub const fn new_unchecked(object: HeapObject) -> Self {
+        debug_assert!(
+            object.header_word() & HeapObject::KIND_MASK == HeapObject::KIND_LIST,
+            "Expected a heap list.",
+        );
         Self(object)
     }
     #[must_use]
