@@ -68,6 +68,7 @@ impl Display for CompilerErrorPayload {
                 }
                 CstError::OrPatternMissesRight => "This or-pattern misses a right-hand side.",
                 CstError::ParenthesisNotClosed => "This parenthesis isn't closed.",
+                CstError::StructAccessMissesKey => "This struct access misses a key.",
                 CstError::StructFieldMissesColon => "This struct field misses a colon.",
                 CstError::StructFieldMissesKey => "This struct field misses a key.",
                 CstError::StructFieldMissesValue => "This struct field misses a value.",

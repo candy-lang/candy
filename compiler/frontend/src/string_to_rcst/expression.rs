@@ -130,7 +130,16 @@ fn expression_suffix_struct_access<'a>(
     let (new_input, whitespace_after_dot) = whitespaces_and_newlines(input, indentation + 1, true);
     let dot = dot.wrap_in_whitespace(whitespace_after_dot);
 
-    let (input, key) = identifier(new_input)?;
+    let (input, key) = identifier(new_input).unwrap_or_else(|| {
+        (
+            new_input,
+            CstKind::Error {
+                unparsable_input: String::new(),
+                error: CstError::StructAccessMissesKey,
+            }
+            .into(),
+        )
+    });
 
     Some((
         input,
@@ -1478,6 +1487,31 @@ mod test {
               Whitespace " "
           body:
             Identifier "bar"
+        "###
+        );
+        // (foo.)
+        assert_rich_ir_snapshot!(
+            expression(
+                "(foo.)",
+                0,
+                ExpressionParsingOptions {
+                    allow_assignment: true,
+                    allow_call: true,
+                    allow_bar: true,
+                    allow_function: true
+                }
+            ),
+            @r###"
+        Remaining input: ""
+        Parsed: Parenthesized:
+          opening_parenthesis: OpeningParenthesis
+          inner: StructAccess:
+            struct: Identifier "foo"
+            dot: Dot
+            key: Error:
+              unparsable_input: ""
+              error: StructAccessMissesKey
+          closing_parenthesis: ClosingParenthesis
         "###
         );
     }
