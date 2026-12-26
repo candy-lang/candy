@@ -251,20 +251,22 @@ mod tests {
             let shift = InlineInt::VALUE_BITS;
             #[allow(clippy::cast_possible_wrap)]
             let shift_inline_int = inline_int(shift as i64);
-            assert_eq!(
-                inline_int(1).shift_left(&mut heap, shift_inline_int),
-                Int::create(&mut heap, true, 1i64 << shift),
-            );
+            let actual = inline_int(1).shift_left(&mut heap, shift_inline_int);
+            let expected = Int::create(&mut heap, true, 1i64 << shift);
+            assert_eq!(actual, expected);
+            InlineObject::from(actual).drop(&mut heap);
+            InlineObject::from(expected).drop(&mut heap);
         }
 
         {
             let shift = InlineObject::BITS;
             #[allow(clippy::cast_lossless)]
             let shift_inline_int = inline_int(shift as i64);
-            assert_eq!(
-                inline_int(1).shift_left(&mut heap, shift_inline_int),
-                Int::create_from_bigint(&mut heap, true, BigInt::from(1) << shift),
-            );
+            let actual = inline_int(1).shift_left(&mut heap, shift_inline_int);
+            let expected = Int::create_from_bigint(&mut heap, true, BigInt::from(1) << shift);
+            assert_eq!(actual, expected);
+            InlineObject::from(actual).drop(&mut heap);
+            InlineObject::from(expected).drop(&mut heap);
         }
     }
     #[test]

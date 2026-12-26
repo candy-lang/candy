@@ -188,7 +188,7 @@ where
                 // We just ran the whole module which returned the main
                 // function. Now execute this main function using the
                 // environment we received earlier.
-                let responsible = HirId::create(heap, true, hir::Id::user());
+                let responsible = HirId::create(heap, false, hir::Id::user());
                 let function = return_value.try_into()
                     .unwrap_or_else(|_| panic!("Expected module's return value to be the main function, but got {return_value:?}"));
                 let new_vm = Self::for_function(
