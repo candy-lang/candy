@@ -198,6 +198,17 @@ impl Default for Heap {
 
 impl Drop for Heap {
     fn drop(&mut self) {
+        if !self.objects.iter().all(|it| it.reference_count().is_none()) {
+            eprintln!("LEAKED HEAP: {self:?}");
+        }
+        debug_assert!(
+            self.objects.iter().all(|it| it.reference_count().is_none()),
+            "Heap still contains reference-counted objects when dropped.",
+        );
+        debug_assert!(
+            self.handle_refcounts.is_empty(),
+            "Heap still contains handles when dropped.",
+        );
         self.clear();
     }
 }
@@ -389,5 +400,47 @@ impl DefaultSymbols {
             self.text,
             self.true_,
         ]
+    }
+}
+
+#[cfg(all(test, debug_assertions))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn drop_heap_with_only_default_symbols() {
+        let heap = Heap::default();
+        drop(heap);
+    }
+
+    #[test]
+    fn drop_heap_with_non_reference_counted_object() {
+        let mut heap = Heap::default();
+        let _ = Text::create(&mut heap, false, "constant");
+        drop(heap);
+    }
+
+    #[test]
+    fn drop_heap_after_dropping_object() {
+        let mut heap = Heap::default();
+        let object = Text::create(&mut heap, true, "temporary");
+        InlineObject::from(object).drop(&mut heap);
+        drop(heap);
+    }
+
+    #[test]
+    #[should_panic(expected = "Heap still contains reference-counted objects when dropped.")]
+    fn drop_heap_with_reference_counted_object() {
+        let mut heap = Heap::default();
+        let _ = Text::create(&mut heap, true, "leaked");
+        drop(heap);
+    }
+
+    #[test]
+    #[should_panic(expected = "Heap still contains handles when dropped.")]
+    fn drop_heap_with_handle() {
+        let mut heap = Heap::default();
+        let _ = Handle::new(&mut heap, 0);
+        drop(heap);
     }
 }
